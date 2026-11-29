@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>KING AIM PRO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09090f;color:#f7f4ff;font-family:system-ui,sans-serif;padding:20px}
+h1{color:#39ff14;margin:4px 0;font-size:28px}small,.muted{color:#a9a3b8}.card{background:#191624;border:1px solid #332d45;border-radius:18px;padding:16px;margin:14px 0}
+.preview{height:145px;display:grid;place-items:center;background:#100e18;border-radius:14px;font-size:54px;color:#39ff14}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.shape{padding:12px 4px;background:#292438;border:1px solid #403852;color:white;border-radius:12px;font-size:25px}.shape.active{border:2px solid #39ff14;color:#39ff14}
+.colors{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #777}
+label{display:block;margin:12px 0 4px}.value{float:right;color:#39ff14}input[type=range]{width:100%;accent-color:#39ff14}
+button.action{width:100%;padding:15px;border:0;border-radius:14px;background:#39ff14;color:#081006;font-size:16px;font-weight:800;margin-top:9px}
+button.stop{background:#332b43;color:white}.hint{font-size:12px;line-height:1.5;color:#aaa3b8}
+</style></head><body>
+<h1>KING AIM PRO</h1><small>CUSTOM CROSSHAIR • MOBILE</small>
+<div class="card"><div class="muted">ตัวอย่างเป้าเล็ง</div><div class="preview" id="preview">＋</div></div>
+<div class="card"><b>เลือกรูปแบบเป้า</b><div class="grid" id="shapes"></div></div>
+<div class="card"><b>เลือกสี</b><div class="colors" id="colors"></div>
+<label>ขนาด <span class="value" id="sv">34</span></label><input id="size" type="range" min="14" max="68" value="34">
+<label>ความโปร่งใส <span class="value" id="ov">100%</span></label><input id="opacity" type="range" min="10" max="100" value="100">
+<label>ความหนา <span class="value" id="tv">ปกติ</span></label><input id="thick" type="range" min="1" max="5" value="3">
+</div>
+<div class="card"><button class="action" onclick="start()">เปิดเป้าเล็งลอย</button><button class="action stop" onclick="stop()">ปิดเป้าเล็งลอย</button>
+<p class="hint">ระบบเป้าลอยต้องได้รับอนุญาต “แสดงทับแอปอื่น” จาก Android ก่อน ความเข้ากันได้และกฎของเกมแต่ละเกมอาจแตกต่างกัน โปรดตรวจสอบกติกาเกมก่อนใช้งาน</p></div>
+<script>
+const shapes=['＋','⊙','◎','✚','·','◇','⊕','✥','×','⊗','△','✳','╋','⊛','◉','⌖'];
+const palette=['#39FF14','#FF3030','#00C8FF','#FFFFFF','#FFFF00','#FF00D4','#9B59FF','#FF8C00'];
+let shape='＋',color=palette[0];
+const shapeBox=document.getElementById('shapes');
+shapes.forEach(s=>{let b=document.createElement('button');b.className='shape'+(s===shape?' active':'');b.textContent=s;b.onclick=()=>{shape=s;document.querySelectorAll('.shape').forEach(x=>x.classList.toggle('active',x.textContent===s));render()};shapeBox.appendChild(b)});
+palette.forEach(c=>{let b=document.createElement('button');b.className='swatch';b.style.background=c;b.onclick=()=>{color=c;render()};document.getElementById('colors').appendChild(b)});
+const size=document.getElementById('size'),opacity=document.getElementById('opacity'),thick=document.getElementById('thick');
+function render(){let p=document.getElementById('preview');p.textContent=shape;p.style.color=color;p.style.fontSize=(+size.value+20)+'px';p.style.opacity=opacity.value/100;p.style.webkitTextStroke=(+thick.value*.25)+'px '+color;document.getElementById('sv').textContent=size.value;document.getElementById('ov').textContent=opacity.value+'%';document.getElementById('tv').textContent=['บาง','ค่อนข้างบาง','ปกติ','หนา','หนามาก'][thick.value-1]}
+[size,opacity,thick].forEach(x=>x.addEventListener('input',render));render();
+function start(){if(window.AimNative){AimNative.startOverlay(shape,color,+size.value,+opacity.value/100)}else alert('ฟังก์ชันเป้าลอยใช้ได้เมื่อเปิดในแอป Android ที่ Build จากโปรเจกต์นี้')}
+function stop(){if(window.AimNative)AimNative.stopOverlay()}
+</script></body></html>
